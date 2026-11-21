@@ -7,6 +7,11 @@ class ProcessStatusInfo(TypedDict):
     ppid: int
     state: str | None
 
+class ProcessStatInfo(TypedDict):
+    utime: int
+    stime: int
+    starttime: int
+
 
 def fetch_processes() -> list[Process]:
     """
@@ -34,18 +39,24 @@ def get_process(process_dir : Path) -> Process | None:
     if process_name is None:
         return None
 
+    cpu_stat_info = get_proc_stat(process_dir)
+    if cpu_stat_info is None:
+        return None
+
     return Process(pid = status_info["pid"], ppid = status_info["ppid"]
-                   , state= status_info["state"], name=process_name)
+                   , state= status_info["state"], name=process_name,
+                     utime=cpu_stat_info["utime"], stime=cpu_stat_info["stime"],
+                     starttime=cpu_stat_info["starttime"])
 
 
 def get_status_info(process_dir : Path) -> ProcessStatusInfo | None :
-    status_file = process_dir / "status"
+    fstatus = process_dir / "status"
     pid = int(process_dir.name)
     ppid = None
     state = None
     #Check the status file
     try:
-        with open(status_file, 'r') as f:
+        with open(fstatus, 'r') as f:
             for line in f:
                 clean_line = line.strip()
                 # Pick the line starting with PPID
@@ -68,16 +79,34 @@ def get_status_info(process_dir : Path) -> ProcessStatusInfo | None :
 
 #Get only the command short name. this won't get the passed in args
 def get_proc_cmd_info(process_dir : Path) -> str | None:
-    cmd_dir = process_dir / "comm"
+    fcmd = process_dir / "comm"
     comm_name = None
     try:
-        with open(cmd_dir, 'r') as f:
+        with open(fcmd, 'r') as f:
             comm_name = f.readline().strip()
     except FileNotFoundError:
         return comm_name       
 
     return comm_name
 
+#Get CPU clock ticks spent in user and kernel mode
+def get_proc_stat(process_dir : Path) -> ProcessStatInfo | None:
+    fname = process_dir / "stat"
+    try:
+        with open(fname, 'r') as f:
+            content = f.readline()
+            # Parse the fields from the file content
+            pid, _, comm = content.partition("(")
+            cmd, _, rest = comm.partition(")")
+            fields = rest.strip().split()
+
+            utime = int(fields[11]) # actual 14
+            stime = int(fields[12]) # actual 15
+            start_time = int(fields[19]) #actual 22      
+    except FileNotFoundError:
+        return None
+
+    return ProcessStatInfo(utime= utime, stime= stime, starttime=start_time)
 
 def print_processes(proc_list : list[Process]):
 

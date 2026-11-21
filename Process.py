@@ -5,4 +5,7 @@ class Process:
     pid: int
     ppid: int
     name: str
+    utime: int
+    stime: int
+    starttime: int
     state: str | None = None
