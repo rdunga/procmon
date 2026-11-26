@@ -48,7 +48,7 @@ def calculate_cpu( sample_1: Process,
                   sample_2: Process, elapsed_time: float ) -> float | None:
     
     sample_clk_ticks_diff = (sample_2.utime + sample_2.stime) - (sample_1.utime + sample_1.stime)
-    if sample_clk_ticks_diff <= 0:
+    if sample_clk_ticks_diff < 0 or elapsed_time <= 0:
         return None
     
     diff_secs = sample_clk_ticks_diff/constant_clk_tcks
@@ -86,9 +86,9 @@ def get_process(process_dir : Path) -> Process | None:
 
 def print_processes(proc_list : list[Process]):
 
-    print(f"PID      PPID      State      Name.     CPU")
+    print(f"PID      PPID      State      Name      CPU")
     print(f"----------------------------------------------")
     for proc in proc_list:
-        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}   {proc.cpu}")
+        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}      {proc.cpu}")
         
 
