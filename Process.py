@@ -9,3 +9,4 @@ class Process:
     stime: int
     starttime: int
     state: str | None = None
+    cpu: float | None = None

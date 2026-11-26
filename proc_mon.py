@@ -1,20 +1,62 @@
 from pathlib import Path
 from procmon.Process import Process
+import time
 
+constant_clk_tcks = 100
+constant_cores = 4
+constant_elapsed_secs = 2
 
 def fetch_processes() -> list[Process]:
     """
     Get all processes in the /proc directory.
     """
-    process_list = []
+    process_list = [] 
     process_dir = Path("/proc")
-    for dir_path in process_dir.iterdir():
-        if dir_path.is_dir() and dir_path.name.isdigit():
-            current_proc = get_process(dir_path)
-            if current_proc:
-                process_list.append(current_proc)
+
+    sample1 = run_sampling(process_dir)
+
+    start = time.monotonic()
+    time.sleep(constant_elapsed_secs)
+    latest_sample = run_sampling(process_dir)
+    end = time.monotonic()
+
+    elapsed_time = end - start
+
+    for key, lproc in latest_sample.items():
+        #Get proc from the first sample
+        proc = sample1.get(key, None)
+
+        if proc is not None:
+            #this process is in both runs, so calculate cpu
+            cpu = calculate_cpu(proc, lproc, elapsed_time)
+            lproc.cpu = cpu
+  
+        process_list.append(lproc)
 
     return process_list
+
+def run_sampling(process_dir : Path) -> dict[tuple[int, int], Process]:
+    process_sample = dict[tuple[int, int], Process]()
+    for dir_path in process_dir.iterdir():
+            if dir_path.is_dir() and dir_path.name.isdigit():
+                current_proc = get_process(dir_path)
+                if current_proc:
+                    process_sample[current_proc.pid, current_proc.starttime] = current_proc
+    return process_sample
+
+def calculate_cpu( sample_1: Process,
+                  sample_2: Process, elapsed_time: float ) -> float | None:
+    
+    sample_clk_ticks_diff = (sample_2.utime + sample_2.stime) - (sample_1.utime + sample_1.stime)
+    if sample_clk_ticks_diff <= 0:
+        return None
+    
+    diff_secs = sample_clk_ticks_diff/constant_clk_tcks
+
+    #CPU utilization
+    cpu = ((diff_secs/elapsed_time) * 100)/constant_cores
+
+    return round(cpu,2)
 
 #Get proc stat
 def get_process(process_dir : Path) -> Process | None:
@@ -44,9 +86,9 @@ def get_process(process_dir : Path) -> Process | None:
 
 def print_processes(proc_list : list[Process]):
 
-    print(f"PID      PPID      State      Name")
-    print(f"--------------------------------------")
+    print(f"PID      PPID      State      Name.     CPU")
+    print(f"----------------------------------------------")
     for proc in proc_list:
-        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}")
+        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}   {proc.cpu}")
         
 
