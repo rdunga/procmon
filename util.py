@@ -25,5 +25,7 @@ def apply_filter(processes: list[Process], name: str | None = None, state: str |
     return filtered_processes
 
 
-def apply_sorting(proclist : list[Process]) -> list[Process]:
-    return proclist
+def apply_sorting(processes : list[Process]) -> list[Process]:
+    sorted_processes = sorted(processes, key=lambda item : (item.cpu is not None, item.cpu)
+                              , reverse=True)
+    return sorted_processes
