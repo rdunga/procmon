@@ -8,5 +8,6 @@ class Process:
     utime: int
     stime: int
     starttime: int
+    rss: int #registered set size
     state: str | None = None
     cpu: float | None = None

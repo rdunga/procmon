@@ -5,6 +5,7 @@ import time
 constant_clk_tcks = 100
 constant_cores = 4
 constant_elapsed_secs = 2
+constant_page_size = 16384
 
 def fetch_processes() -> list[Process]:
     """
@@ -77,18 +78,22 @@ def get_process(process_dir : Path) -> Process | None:
             ppid = int(fields[1]) # actual 4
             utime = int(fields[11]) # actual 14
             stime = int(fields[12]) # actual 15
-            start_time = int(fields[19]) #actual 22      
+            start_time = int(fields[19]) #actual 22     
+            rss_page_count = int(fields[21]) #actual 24 get pages
+
+            #convert rsspagecount to bytes
+            rss = rss_page_count * constant_page_size
     except FileNotFoundError:
         return None
 
     return Process(pid = int(pid), ppid = ppid, name = cmd, utime = utime,
-                    stime = stime, starttime = start_time, state = state)
+                    stime = stime, starttime = start_time, state = state, rss=rss)
 
 def print_processes(proc_list : list[Process]):
 
-    print(f"PID      PPID      State      Name      CPU")
-    print(f"----------------------------------------------")
+    print(f"PID      PPID      State      Name      CPU      RAM")
+    print(f"---------------------------------------------------------")
     for proc in proc_list:
-        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}      {proc.cpu}")
+        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}      {proc.cpu}      {round((proc.rss/1000000),2)}")
         
 

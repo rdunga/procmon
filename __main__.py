@@ -4,6 +4,6 @@ import traceback
 
 
 proclist = fetch_processes()
-#proclist = apply_filter(proclist, name="cOde")
+proclist = util.apply_filter(proclist)
 proclist = util.apply_sorting(proclist)
 print_processes(proc_list=proclist)

@@ -25,7 +25,20 @@ def apply_filter(processes: list[Process], name: str | None = None, state: str |
     return filtered_processes
 
 
-def apply_sorting(processes : list[Process]) -> list[Process]:
-    sorted_processes = sorted(processes, key=lambda item : (item.cpu is not None, item.cpu)
-                              , reverse=True)
+def apply_sorting(processes : list[Process], sort_by: str | None = None) -> list[Process]:
+
+    sorted_processes = processes.copy()
+    key = None
+
+    if sort_by is not None:
+        if sort_by == 'cpu':
+            key = lambda item : (item.cpu is not None, item.cpu)
+        elif sort_by == 'memory':
+            key = lambda item: (item.rss is not None, item.rss)
+        else:
+            raise ValueError(f"{sort_by} is not a valid sort_by value")
+
+    if key is not None:
+        sorted_processes = sorted(processes, key=key, reverse=True)
+
     return sorted_processes
