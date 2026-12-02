@@ -8,6 +8,6 @@ class Process:
     utime: int
     stime: int
     starttime: int
-    rss: int #registered set size
+    rss: int #resident set size (in bytes)
     state: str | None = None
     cpu: float | None = None

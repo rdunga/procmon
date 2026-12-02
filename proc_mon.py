@@ -79,7 +79,7 @@ def get_process(process_dir : Path) -> Process | None:
             utime = int(fields[11]) # actual 14
             stime = int(fields[12]) # actual 15
             start_time = int(fields[19]) #actual 22     
-            rss_page_count = int(fields[21]) #actual 24 get pages
+            rss_page_count = int(fields[21]) #actual 24 - return pages count
 
             #convert rsspagecount to bytes
             rss = rss_page_count * constant_page_size
