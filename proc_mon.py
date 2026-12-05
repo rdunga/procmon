@@ -91,9 +91,53 @@ def get_process(process_dir : Path) -> Process | None:
 
 def print_processes(proc_list : list[Process]):
 
-    print(f"PID      PPID      State      Name      CPU      RAM")
-    print(f"---------------------------------------------------------")
+    col_width = calculate_col_width(proc_list)
+    header_str = build_header(col_width)
+    
+    print(f"{header_str}")
+    print(f"{"-" * len(header_str)}")
+    separator = f"|"
     for proc in proc_list:
-        print(f"{proc.pid}      {proc.ppid}      {proc.state}      {proc.name}      {proc.cpu}      {round((proc.rss/1000000),2)}")
-        
+        row = f"{proc.pid:>{col_width["pid"]}}"
+        row += separator
+        row += f"{proc.ppid:>{col_width["ppid"]}}"
+        row += separator
+        row += f"{proc.state:<{col_width["state"]}}"
+        row += separator
+        row += f"{proc.name:<{col_width["name"]}}"
+        row += separator
+        row += f"{proc.cpu:>{col_width["cpu"]}}"
+        row += separator
+        row += f"{round((proc.rss/(1024*1024)),2):>{col_width["rss"]}}"
+        row += separator
+
+        print(row)
+
+def calculate_col_width(proc_list: list[Process]) -> dict[str,int]:
+    attrs = ["pid", "ppid", "state", "name", "cpu", "rss"]
+    
+    #min_colwidth = 5, for rss-convert to mib and round to 2 decimals.
+    col_width = {prop: max(max((
+        len(str(round(getattr(p, prop)/(1024*1024), 2))) if prop == "rss" 
+        else len(str(getattr(p,prop))) 
+        for p in proc_list if getattr(p,prop) is not None)
+        , default=0),9)
+                    for prop in attrs}
+
+    return col_width
+
+def build_header(col_width: dict[str, int]) -> str:
+
+    header_str = "";
+    for header, width in col_width.items():
+        if "rss" == header:
+            header = "RAM (MiB)"
+            header_str += header  
+        else:
+            header_str += header.upper()    
+        header_str += " " * (width - len(header.upper()))
+        header_str += "|"
+
+    return header_str
+
 
