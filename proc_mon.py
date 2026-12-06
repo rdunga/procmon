@@ -7,12 +7,12 @@ constant_cores = 4
 constant_elapsed_secs = 2
 constant_page_size = 16384
 
-def fetch_processes() -> list[Process]:
+def fetch_processes(proc_path: Path = Path("/proc")) -> list[Process]:
     """
     Get all processes in the /proc directory.
     """
     process_list = [] 
-    process_dir = Path("/proc")
+    process_dir = proc_path
 
     sample1 = run_sampling(process_dir)
 
@@ -73,7 +73,10 @@ def get_process(process_dir : Path) -> Process | None:
             cmd, _, rest = comm.rpartition(")")
             
             fields = rest.strip().split()
-
+            
+            if pid != int(process_dir.name) or len(fields) < 22:
+                return None
+            
             state = fields[0] # actual 3
             ppid = int(fields[1]) # actual 4
             utime = int(fields[11]) # actual 14
@@ -106,7 +109,7 @@ def print_processes(proc_list : list[Process]):
         row += separator
         row += f"{proc.name:<{col_width["name"]}}"
         row += separator
-        row += f"{proc.cpu:>{col_width["cpu"]}}"
+        row += f"{proc.cpu if proc.cpu is not None else "None":>{col_width["cpu"]}}"
         row += separator
         row += f"{round((proc.rss/(1024*1024)),2):>{col_width["rss"]}}"
         row += separator
