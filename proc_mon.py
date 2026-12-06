@@ -74,7 +74,7 @@ def get_process(process_dir : Path) -> Process | None:
             
             fields = rest.strip().split()
             
-            if pid != int(process_dir.name) or len(fields) < 22:
+            if pid.strip() != process_dir.name.strip() or len(fields) < 22:
                 return None
             
             state = fields[0] # actual 3
