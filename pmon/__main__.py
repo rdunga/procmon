@@ -1,5 +1,5 @@
-from procmon.proc_mon import fetch_processes, print_processes
-from procmon import util
+from pmon.monitor import fetch_processes, print_processes
+from pmon import util
 import argparse
 
 parser = argparse.ArgumentParser(prog="procmon", description="monitor processes")

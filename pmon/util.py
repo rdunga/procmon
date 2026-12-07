@@ -1,5 +1,5 @@
 
-from procmon.Process import Process
+from pmon.Process import Process
 
 def apply_filter(processes: list[Process], name: str | None = None, state: str | None = None,
                  pid: int | None = None, ppid : int | None = None ) -> list[Process]:

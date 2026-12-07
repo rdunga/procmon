@@ -1,5 +1,5 @@
 from pathlib import Path
-from procmon.Process import Process
+from pmon.Process import Process
 import time
 
 constant_clk_tcks = 100
