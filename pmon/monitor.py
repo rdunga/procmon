@@ -1,11 +1,13 @@
 from pathlib import Path
 from pmon.Process import Process
+from pmon import config
 import time
 
+
 constant_clk_tcks = 100
-constant_cores = 4
 constant_elapsed_secs = 2
 constant_page_size = 16384
+
 
 def fetch_processes(proc_path: Path = Path("/proc")) -> list[Process]:
     """
@@ -55,7 +57,7 @@ def calculate_cpu( sample_1: Process,
     diff_secs = sample_clk_ticks_diff/constant_clk_tcks
 
     #CPU utilization
-    cpu = ((diff_secs/elapsed_time) * 100)/constant_cores
+    cpu = ((diff_secs/elapsed_time) * 100)/config.settings.core_count
 
     return round(cpu,2)
 

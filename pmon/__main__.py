@@ -1,6 +1,6 @@
 from pmon.monitor import fetch_processes, print_processes
-from pmon import util
-import argparse
+from pmon import util, config
+import argparse, sys
 
 parser = argparse.ArgumentParser(prog="procmon", description="monitor processes")
 parser.add_argument("--state", type=str, choices= ["R","S","D","T","Z","I","X","W","t"]
@@ -10,6 +10,12 @@ parser.add_argument("--ppid", type=int, help= "Filter by ppid")
 parser.add_argument("--name", type=str, help="Filter by name")
 parser.add_argument("--sort", type=str, choices=["cpu","memory"], 
                     help= "Sort by cpu or memory.")
+
+try:
+    config.settings.init_config()
+except:
+    sys.exit("Failed to initialize the required configuration settings")
+
 
 args = parser.parse_args()
 
