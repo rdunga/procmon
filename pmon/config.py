@@ -21,7 +21,7 @@ class SysConfig:
 
     @property
     def clk_tck(self) -> int:
-        if self._clk_tck < 0:
+        if self._clk_tck <= 0:
             raise RuntimeError("Clock tick value is not determined.")
         return self._clk_tck
 
