@@ -14,11 +14,12 @@ class SysConfig:
 
     @property
     def page_size(self) -> int:
-        return self._get_page_size()
+        return self._page_size
 
     #Initalize sys config
     def init_config(self):
         self._get_cpu_count()
+        self._get_page_size()
 
     #Intended to keep private.
     def _get_cpu_count(self):
@@ -29,7 +30,7 @@ class SysConfig:
 
     #PageSize
     def _get_page_size(self):
-        return mmap.PAGESIZE
+        self._page_size = mmap.PAGESIZE
 
 
 settings = SysConfig()

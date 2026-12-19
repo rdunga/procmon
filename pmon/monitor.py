@@ -6,8 +6,6 @@ import time
 
 constant_clk_tcks = 100
 constant_elapsed_secs = 2
-constant_page_size = 16384
-
 
 def fetch_processes(proc_path: Path = Path("/proc")) -> list[Process]:
     """
