@@ -11,13 +11,12 @@ parser.add_argument("--name", type=str, help="Filter by name")
 parser.add_argument("--sort", type=str, choices=["cpu","memory"], 
                     help= "Sort by cpu or memory.")
 
+args = parser.parse_args()
+
 try:
     config.settings.init_config()
-except:
+except RuntimeError:
     sys.exit("Failed to initialize the required configuration settings")
-
-
-args = parser.parse_args()
 
 proclist = fetch_processes()
 proclist = util.apply_filter(proclist, args.name, args.state, args.pid, args.ppid)

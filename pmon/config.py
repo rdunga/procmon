@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
-import os, sys, mmap
+import os, mmap
 
 @dataclass
 class SysConfig:
     _core_count : int | None = field(init=False, default= None)
-    _page_size : int = field(init=False)
+    _page_size : int | None = field(init=False, default=None)
 
     @property
     def core_count(self) -> int:
@@ -14,6 +14,8 @@ class SysConfig:
 
     @property
     def page_size(self) -> int:
+        if self._page_size is None:
+            raise RuntimeError("Paze size is not properly set")
         return self._page_size
 
     #Initalize sys config

@@ -1,5 +1,5 @@
 from pathlib import Path
-from pmon import monitor
+from pmon import monitor, config
 from pmon.Process import Process
 
 def create_test_proc_dir(test_name:str, pid:str):
@@ -96,6 +96,9 @@ def run_tests(proc_path:Path):
     
 print("Loaded module:", __name__)
 if __name__ == "__main__":
+
+    #init sys config
+    config.settings.init_config()
 
     #valid test case
     test_case1 = create_test_case1()
