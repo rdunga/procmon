@@ -45,7 +45,7 @@ class SysConfig:
     #CLK_TCK
     def _get_clk_tck(self):
         clock_ticks = os.sysconf("SC_CLK_TCK")
-        if clock_ticks < 0:
+        if clock_ticks <= 0:
             raise RuntimeError("Clock ticks value could not be determined")
         self._clk_tck = clock_ticks
 
