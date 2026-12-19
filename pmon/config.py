@@ -5,7 +5,7 @@ import os, mmap
 class SysConfig:
     _core_count : int | None = field(init=False, default= None)
     _page_size : int | None = field(init=False, default=None)
-    _clk_tck : int | None = field(init=False, default=None)
+    _clk_tck : int = field(init=False, default=-1)
 
     @property
     def core_count(self) -> int:
@@ -21,7 +21,7 @@ class SysConfig:
 
     @property
     def clk_tck(self) -> int:
-        if self._clk_tck is None:
+        if self._clk_tck < 0:
             raise RuntimeError("Clock tick value is not determined.")
         return self._clk_tck
 
@@ -44,7 +44,10 @@ class SysConfig:
 
     #CLK_TCK
     def _get_clk_tck(self):
-        self._clk_tck = os.sysconf("SC_CLK_TCK")
+        clock_ticks = os.sysconf("SC_CLK_TCK")
+        if clock_ticks < 0:
+            raise RuntimeError("Clock ticks value could not be determined")
+        self._clk_tck = clock_ticks
 
 
 settings = SysConfig()

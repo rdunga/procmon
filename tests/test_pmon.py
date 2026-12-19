@@ -81,7 +81,7 @@ def create_test_case6():
     #Create a directory
     proc_dir = create_test_proc_dir("test6","104")
 
-    if proc_dir.exists() and proc_dir.exists():
+    if proc_dir.exists() and proc_dir.is_dir():
         #test_file5-Valid-looking record with invalid ppid format.
         (proc_dir / "stat").write_text("104 (worker_proc) R INVALID_PPID100 100 100 0 -1 4194304 3890 0 0 0 " \
         "512 94 0 0 20 0 4 0 18950 67108864 8192 18446744073709551615 94218493022208 94218495148112 " \
