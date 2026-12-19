@@ -15,7 +15,7 @@ class SysConfig:
     @property
     def page_size(self) -> int:
         if self._page_size is None:
-            raise RuntimeError("Paze size is not properly set")
+            raise RuntimeError("Page size is not properly set")
         return self._page_size
 
     #Initalize sys config

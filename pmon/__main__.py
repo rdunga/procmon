@@ -15,8 +15,8 @@ args = parser.parse_args()
 
 try:
     config.settings.init_config()
-except RuntimeError:
-    sys.exit("Failed to initialize the required configuration settings")
+except RuntimeError as ex:
+    sys.exit(f"Failed to initialize the required configuration settings - {ex}" )
 
 proclist = fetch_processes()
 proclist = util.apply_filter(proclist, args.name, args.state, args.pid, args.ppid)
