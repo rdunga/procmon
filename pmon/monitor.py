@@ -87,7 +87,7 @@ def get_process(process_dir : Path) -> Process | None:
             rss_page_count = int(fields[21]) #actual 24 - return pages count
 
             #convert rsspagecount to bytes
-            rss = rss_page_count * constant_page_size
+            rss = rss_page_count * config.settings.page_size
     except FileNotFoundError:
         return None
 
