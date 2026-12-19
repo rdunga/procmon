@@ -3,8 +3,6 @@ from pmon.Process import Process
 from pmon import config
 import time
 
-
-constant_clk_tcks = 100
 constant_elapsed_secs = 2
 
 def fetch_processes(proc_path: Path = Path("/proc")) -> list[Process]:
@@ -52,7 +50,7 @@ def calculate_cpu( sample_1: Process,
     if sample_clk_ticks_diff < 0 or elapsed_time <= 0:
         return None
     
-    diff_secs = sample_clk_ticks_diff/constant_clk_tcks
+    diff_secs = sample_clk_ticks_diff/config.settings.clk_tck
 
     #CPU utilization
     cpu = ((diff_secs/elapsed_time) * 100)/config.settings.core_count
